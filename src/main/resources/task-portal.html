@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Task Manager - Login</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 50px; background-color: #f4f7f9; }
+        .box { max-width: 400px; padding: 25px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        input[type="text"], input[type="password"] { width: 95%; padding: 8px; margin: 8px 0; }
+        button { padding: 10px 18px; background: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        #status { color: green; font-weight: bold; margin-top: 12px; }
+        #portalLink { display: none; margin-top: 10px; color: #0066cc; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Smart Task Manager</h2>
+        <label>Task User / Email:</label>
+        <input type="text" id="username" placeholder="Enter username">
+
+        <label>Passcode:</label>
+        <input type="password" id="password" placeholder="Enter password">
+
+        <input type="checkbox" id="rememberMe"> Remember My Tasks<br><br>
+        <button id="loginBtn" onclick="verifyLogin()">Open Task Board</button>
+
+        <p id="status"></p>
+        <a id="portalLink" href="https://www.selenium.dev/selenium/web/web-form.html" target="_blank">Launch Live Task Board &rarr;</a>
+    </div>
+
+    <script>
+        function verifyLogin() {
+            let user = document.getElementById("username").value;
+            let pass = document.getElementById("password").value;
+            if (user === "raj@tasks.com" && pass === "Task@123") {
+                document.getElementById("status").innerText = "Login successful";
+                document.getElementById("portalLink").style.display = "block";
+            } else {
+                document.getElementById("status").innerText = "Invalid credentials";
+            }
+        }
+    </script>
+</body>
+</html>

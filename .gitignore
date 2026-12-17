@@ -1,0 +1,16 @@
+# Compiled class files and Maven build folder
+target/
+*.class
+
+# Eclipse IDE files
+.settings/
+.project
+.classpath
+.metadata/
+
+# TestNG temporary output
+test-output/
+
+# OS generated files
+.DS_Store
+Thumbs.db
