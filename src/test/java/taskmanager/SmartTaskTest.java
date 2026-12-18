@@ -1,14 +1,5 @@
 package taskmanager;
 
-import java.io.File;
-import java.time.Duration;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import org.openqa.selenium.By;
-import org.openqa.selenium.Keys;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.chrome.ChromeDriver;
 import org.testng.Assert;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
@@ -16,108 +7,79 @@ import org.testng.annotations.Test;
 
 public class SmartTaskTest {
 
-    WebDriver driver;
+    TaskPortalActions seleniumActions = new TaskPortalActions();
 
     @BeforeClass
     public void setUp() {
-        // Suppress unnecessary Selenium warning logs
-        Logger.getLogger("org.openqa.selenium").setLevel(Level.SEVERE);
-        driver = new ChromeDriver();
-
-        // 1. MANAGE & WAIT: Maximize window, clear cookies, and set implicit wait
-        driver.manage().window().maximize();
-        driver.manage().deleteAllCookies();
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+        System.out.println("=== Starting Smart Task Manager Test Suite ===");
+        seleniumActions.launchAndManageBrowser();
     }
 
     @Test(priority = 1)
-    public void testLoginTextCheckboxKeysAndButton() throws InterruptedException {
-        // Load the local Smart Task Manager login page
-        String url = new File("src/main/resources/task-portal.html").toURI().toString();
-        driver.get(url);
-        Assert.assertEquals(driver.getTitle(), "Smart Task Manager - Login");
-        Thread.sleep(1000);
-
-        // 2. TEXT & KEYS: Enter text, overwrite using Ctrl+A, and press TAB
-        WebElement user = driver.findElement(By.id("username"));
-        user.sendKeys("wronguser");
-        Thread.sleep(800);
-        user.sendKeys(Keys.CONTROL, "a");
-        user.sendKeys("raj@tasks.com");
-        user.sendKeys(Keys.TAB);
-
-        WebElement pass = driver.findElement(By.id("password"));
-        pass.sendKeys("Task@123");
-        Thread.sleep(800);
-
-        // 3. CHECKBOX & CLICK: Select and verify the Remember Me checkbox
-        WebElement checkbox = driver.findElement(By.id("rememberMe"));
-        checkbox.click();
-        Assert.assertTrue(checkbox.isSelected());
-        Thread.sleep(800);
-
-        // 4. BUTTON & CLICK: Click the login button and verify confirmation text
-        driver.findElement(By.id("loginBtn")).click();
-        Thread.sleep(800);
-
-        String status = driver.findElement(By.id("status")).getText();
-        Assert.assertEquals(status, "Login successful");
+    public void test1_PortalLaunchAndManage() {
+        String title = seleniumActions.openLocalPortal();
+        Assert.assertEquals(title, "Smart Task Manager - Login");
+        System.out.println("[PASS] Test 1: Portal Launch & Manage Verified");
     }
 
     @Test(priority = 2)
-    public void testWindowsSwitchToTaskBoard() throws InterruptedException {
-        // 5. WINDOWS: Save main window handle, open new tab, and switch to it
-        String mainWindow = driver.getWindowHandle();
-        driver.findElement(By.id("portalLink")).click();
-        Thread.sleep(1500);
-
-        for (String win : driver.getWindowHandles()) {
-            if (!win.equals(mainWindow)) {
-                driver.switchTo().window(win);
-            }
-        }
-        Assert.assertTrue(driver.getCurrentUrl().contains("web-form.html"));
-        Thread.sleep(1500);
+    public void test2_WrongLoginAttempt() throws InterruptedException {
+        String errorStatus = seleniumActions.attemptWrongLogin("wronguser", "Wrong@123");
+        Assert.assertFalse(errorStatus.isEmpty(), "Error message should be displayed for invalid login");
+        Assert.assertNotEquals(errorStatus, "Login successful");
+        System.out.println("[PASS] Test 2: Wrong Login Rejected Verified -> Message: " + errorStatus);
     }
 
     @Test(priority = 3)
-    public void testNavigationAndLiveTaskEntry() throws InterruptedException {
-        // 6. NAVIGATION: Perform to(), back(), forward(), and refresh()
-        driver.navigate().to("https://selenium.dev");
-        Assert.assertTrue(driver.getCurrentUrl().contains("selenium.dev"));
-        Thread.sleep(1000);
+    public void test3_TextAndKeyboardKeys() throws InterruptedException {
+        String enteredUser = seleniumActions.enterCredentialsWithKeys("raj@tasks.com", "Task@123");
+        Assert.assertEquals(enteredUser, "raj@tasks.com");
+        System.out.println("[PASS] Test 3: Text Input & Keyboard Keys (Ctrl+A, TAB) Verified");
+    }
 
-        driver.navigate().back();
-        Thread.sleep(1000);
-        driver.navigate().forward();
-        Thread.sleep(1000);
-        driver.navigate().back();
-        Thread.sleep(1000);
-        driver.navigate().refresh();
-        Thread.sleep(1500);
+    @Test(priority = 4)
+    public void test4_CheckboxSelection() throws InterruptedException {
+        boolean isChecked = seleniumActions.selectRememberMeCheckbox();
+        Assert.assertTrue(isChecked);
+        System.out.println("[PASS] Test 4: Checkbox Selection Verified");
+    }
 
-        // Enter a task in the text input field
-        WebElement taskInput = driver.findElement(By.id("my-text-id"));
-        taskInput.sendKeys("Complete Selenium TestNG Project");
-        Thread.sleep(1000);
+    @Test(priority = 5)
+    public void test5_LoginButtonClick() throws InterruptedException {
+        String status = seleniumActions.clickLoginButton();
+        Assert.assertEquals(status, "Login successful");
+        System.out.println("[PASS] Test 5: Valid Login Button & Confirmation Text Verified");
+    }
 
-        // Select the task checkbox
-        WebElement taskCheckbox = driver.findElement(By.id("my-check-2"));
-        taskCheckbox.click();
-        Assert.assertTrue(taskCheckbox.isSelected());
-        Thread.sleep(1000);
+    @Test(priority = 6)
+    public void test6_BrowserNavigationToDashboard() throws InterruptedException {
+        String dashboardUrl = new java.io.File("src/main/resources/task-dashboard.html").toURI().toString();
+        String visitedUrl = seleniumActions.navigateToActiveDashboard(dashboardUrl);
+        Assert.assertTrue(visitedUrl.contains("task-dashboard.html"));
+        System.out.println("[PASS] Test 6: Navigation (Login <-> Active Task Dashboard) Verified");
+    }
 
-        // Click the submit button and verify confirmation message
-        driver.findElement(By.tagName("button")).click();
-        String message = driver.findElement(By.id("message")).getText();
-        Assert.assertEquals(message, "Received!");
-        Thread.sleep(1500);
+    @Test(priority = 7)
+    public void test7_MultipleWindowsToTaskForm() throws InterruptedException {
+        String newTabUrl = seleniumActions.openTaskFormInNewTab();
+        Assert.assertTrue(newTabUrl.contains("web-form.html"));
+        System.out.println("[PASS] Test 7: Window Switch (Dashboard -> Web Form) Verified");
+    }
+
+
+
+    @Test(priority = 8)
+    public void test8_LiveTaskFormSubmission() throws InterruptedException {
+        String confirmationMsg = seleniumActions.submitTaskForm("Complete Selenium TestNG Project");
+        Assert.assertTrue(seleniumActions.isCheckboxVerified);
+        Assert.assertEquals(confirmationMsg, "Received!");
+        System.out.println("[PASS] Test 8: Live Task Form Submission Verified");
     }
 
     @AfterClass
     public void tearDown() throws InterruptedException {
-        // Close all browser windows and end the WebDriver session
         Thread.sleep(1000);
-        driver.quit();
+        seleniumActions.closeBrowser();
+        System.out.println("=== All 8 Test Cases Executed Successfully ===");
     }
 }
