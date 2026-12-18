@@ -1,43 +1,85 @@
 # Smart Task Manager — Selenium WebDriver & TestNG Automation Suite
 
-An end-to-end automated testing project built with **Java 17**, **Maven**, **Selenium WebDriver**, and **TestNG**. Designed using a **Page Object / Separation of Concerns architecture**, it separates Selenium WebDriver browser actions from TestNG test execution and assertions across a **7-test prioritized suite**.
+An end-to-end automated web testing project built with **Core Java (JDK 17)**, **Selenium WebDriver (4.13.0)**, **TestNG (7.5)**, and **Apache Maven**.
 
-## 🚀 Features & Selenium Concepts Covered
-- **Manage & Wait:** `window().maximize()`, `deleteAllCookies()`, `implicitlyWait(Duration.ofSeconds(10))`
-- **Text & Keys:** `sendKeys()`, `Keys.CONTROL + "a"` (overwrite), `Keys.TAB`, `getText()`, `getAttribute("value")`
-- **Checkbox & Click:** `click()`, `isSelected()` verification
-- **Button & Click:** Login and form submission actions
-- **Windows Handling:** `getWindowHandle()`, `getWindowHandles()`, `switchTo().window()`
-- **Navigation:** `navigate().to()`, `back()`, `forward()`, `refresh()`
-- **TestNG Suite & Console Reporting:** `@BeforeClass`, `@AfterClass`, `@Test(priority = 1..7)`, `Assert`, and structured console pass logs
+The suite automates a complete, connected user journey across three screens:
+1. **Local Login Portal (`src/main/resources/task-portal.html`)** — Tests negative login rejection, keyboard shortcuts (`Ctrl+A`, `Keys.TAB`), checkbox selection, and valid authentication.
+2. **Local Active Task Dashboard (`src/main/resources/task-dashboard.html`)** — Validates browser history navigation (`navigate().to()`, `back()`, `forward()`, `refresh()`) and launches the task creation form in a new tab.
+3. **Live Task Creation Form (`https://www.selenium.dev/selenium/web/web-form.html`)** — Validates multi-tab window switching (`getWindowHandle()`, `getWindowHandles()`, `switchTo().window()`), task entry, checkbox selection, and form submission.
 
-## 📁 Project Structure
+---
+
+## Selenium & TestNG Concepts Covered
+
+| Concept | Selenium / TestNG API Used | Implementation in Suite |
+| :--- | :--- | :--- |
+| **Manage & Waits** | `manage().window().maximize()`, `deleteAllCookies()`, `implicitlyWait()` | `@BeforeClass setUp()` initializes Chrome, clears cookies, maximizes viewport, and sets a 10s implicit wait. |
+| **Text Input & Read** | `sendKeys()`, `getText()`, `getAttribute("value")` | Enters wrong/valid credentials, enters task titles, and asserts `#status` and `#message` banners. |
+| **Keyboard Keys** | `Keys.CONTROL + "a"`, `Keys.TAB` | Overwrites invalid login credentials with valid credentials (`raj@tasks.com` / `Task@123`). |
+| **Checkbox & Click** | `click()`, `isSelected()` | Selects and verifies `#rememberMe` on the login page and `#my-check-2` on the live task form. |
+| **Button & Click** | `findElement(By.id("loginBtn"))`, `By.tagName("button")` | Triggers both negative and positive login validation and submits the live task form. |
+| **Navigation** | `navigate().to()`, `back()`, `forward()`, `refresh()` | Navigates between `task-portal.html` and `task-dashboard.html` and verifies browser history transitions. |
+| **Windows** | `getWindowHandle()`, `getWindowHandles()`, `switchTo().window()` | Switches WebDriver focus from `task-dashboard.html` to the newly opened `web-form.html` tab. |
+| **TestNG Framework** | `@BeforeClass`, `@Test(priority = 1..8)`, `@AfterClass`, `Assert` | Executes 8 prioritized test cases sequentially and generates HTML/XML reports via Maven Surefire. |
+
+---
+
+## Project Structure
+
 ```text
 SmartTaskAutomation/
+├── pom.xml                                  # Maven dependencies (Selenium 4.13.0, TestNG 7.5, SLF4J NOP 1.7.36)
+├── README.md                                # Project overview, architecture, and execution instructions
+├── .gitignore                               # Excludes target/, test-output/, and IDE metadata
 ├── src/
-│   ├── main/resources/
-│   │   └── task-portal.html             # Custom Task Manager Login UI
+│   ├── main/
+│   │   └── resources/
+│   │       ├── task-portal.html             # Local Smart Task Manager Login UI
+│   │       └── task-dashboard.html          # Local Active Task Dashboard UI
 │   └── test/
-│       ├── java/taskmanager/
-│       │   ├── TaskPortalActions.java   # Selenium WebDriver Actions & Locators
-│       │   └── SmartTaskTest.java       # TestNG Suite (7 Prioritized Test Cases & Assertions)
+│       ├── java/
+│       │   └── taskmanager/
+│       │       ├── TaskPortalActions.java   # Reusable Selenium WebDriver browser actions
+│       │       └── SmartTaskTest.java       # TestNG test class with 8 prioritized assertions
 │       └── resources/
-│           └── testng.xml               # TestNG Suite Configuration
-├── .gitignore
-├── pom.xml                              # Maven Dependencies (Java 17, Selenium, TestNG)
-└── README.md
+│           └── testng.xml                   # TestNG suite configuration
+└── target/
+    └── surefire-reports/
+        └── emailable-report.html            # Generated TestNG HTML execution report
 ```
 
-## 🧪 Test Cases Covered (`SmartTaskTest.java`)
-1. **`test1_PortalLaunchAndManage`** — Maximizes browser, clears cookies, loads `task-portal.html`, and verifies page title.
-2. **`test2_TextAndKeyboardKeys`** — Enters text, overwrites input using `Keys.CONTROL + "a"`, and navigates fields via `Keys.TAB`.
-3. **`test3_CheckboxSelection`** — Clicks the "Remember Me" checkbox and verifies selection state.
-4. **`test4_LoginButtonClick`** — Submits login credentials and verifies the `"Login successful"` status message.
-5. **`test5_MultipleWindowsHandling`** — Opens the live task board in a new tab and switches WebDriver focus using `getWindowHandles()`.
-6. **`test6_BrowserNavigation`** — Executes `navigate().to()`, `back()`, `forward()`, and `refresh()` browser history controls.
-7. **`test7_LiveTaskFormSubmission`** — Enters a task, checks the form checkbox, submits the form, and validates the `"Received!"` confirmation.
+---
 
-## ▶️ How to Run
-1. Clone the repository and import it into **Eclipse IDE** (`File -> Import -> Maven -> Existing Maven Projects`).
-2. Right-click `pom.xml` -> **Run As -> Maven test** (or right-click `SmartTaskTest.java` -> **Run As -> TestNG Test**).
-3. View real-time test pass logs in the console, or open `target/surefire-reports/emailable-report.html` for the TestNG HTML execution report.
+## Automated Test Cases (8/8 Passing)
+
+| Test ID | Test Method (`SmartTaskTest`) | Action Method (`TaskPortalActions`) | Expected Result | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **TC01** | `test1_PortalLaunchAndManage` | `launchAndManageBrowser()`, `openLocalPortal()` | Page title equals `"Smart Task Manager - Login"`. | PASS |
+| **TC02** | `test2_WrongLoginAttempt` | `attemptWrongLogin("wronguser", "Wrong@123")` | Login rejected; status displays `"Invalid credentials"`. | PASS |
+| **TC03** | `test3_TextAndKeyboardKeys` | `enterCredentialsWithKeys("raj@tasks.com", "Task@123")` | `Ctrl+A` overwrites fields; username equals `"raj@tasks.com"`. | PASS |
+| **TC04** | `test4_CheckboxSelection` | `selectRememberMeCheckbox()` | `#rememberMe` checkbox `isSelected()` returns `true`. | PASS |
+| **TC05** | `test5_LoginButtonClick` | `clickLoginButton()` | Status banner displays `"Login successful"`. | PASS |
+| **TC06** | `test6_BrowserNavigationToDashboard` | `navigateToActiveDashboard(dashboardUrl)` | Visits `task-dashboard.html`, runs `back()`, `forward()`, `refresh()`. | PASS |
+| **TC07** | `test7_MultipleWindowsToTaskForm` | `openTaskFormInNewTab()` | Clicks `#addTaskLink` and switches to `web-form.html` tab. | PASS |
+| **TC08** | `test8_LiveTaskFormSubmission` | `submitTaskForm("Complete Selenium TestNG Project")` | Checkbox verified and confirmation reads `"Received!"`. | PASS |
+
+---
+
+## Prerequisites & Execution
+
+### Prerequisites
+* **Java Development Kit (JDK 17)**
+* **Apache Maven (3.6+)**
+* **Google Chrome** (managed automatically by Selenium Manager)
+
+### Run via Command Line
+```bash
+mvn clean test
+```
+
+### Run via Eclipse IDE
+1. Import via **File -> Import -> Maven -> Existing Maven Projects**.
+2. Right-click `SmartTaskAutomation` -> **Run As -> Maven test**.
+3. Confirm console output shows:
+   `Tests run: 8, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS`
+4. View the HTML report at `target/surefire-reports/emailable-report.html
